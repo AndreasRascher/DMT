@@ -1613,6 +1613,21 @@
           <note from="Developer" annotates="general" priority="2">de-DE=Datei hinzufügen</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page DMTImportConfigList - Action AddFromSelectedFiles - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 215230028 - Action 484020848 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Creates a filter expression for target table IDs based on selected lines</source>
+          <note from="Developer" annotates="general" priority="2">de-DE=Erstellt einen Filterausdruck für Zieltabellen-IDs basierend auf ausgewählten Zeilen</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page DMTImportConfigList - Action GetTargetTableIDFilter - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 215230028 - Action 484020848 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Target Table ID Filter</source>
+          <note from="Developer" annotates="general" priority="2">de-DE=Zieltabellen-ID Filter</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page DMTImportConfigList - Action GetTargetTableIDFilter - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 215230028 - Action 484020848 - Method 1377591017 - NamedType 2199228211" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The selected lines do not contain any target table IDs.</source>
+          <note from="Developer" annotates="general" priority="2">de-DE=Die ausgewählten Zeilen enthalten keine Zieltabellen-IDs.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page DMTImportConfigList - Action GetTargetTableIDFilter - Method OnAction - NamedType noTargetTableIDsMsg</note>
+        </trans-unit>
         <trans-unit id="Page 215230028 - Action 2185765369 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Import to buffer table</source>
           <note from="Developer" annotates="general" priority="2">de-DE=In Puffertab. importieren</note>
@@ -1997,11 +2012,6 @@
           <source>Selected File</source>
           <note from="Developer" annotates="general" priority="2">de-DE=Ausgewählte Datei</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page WebDAVFileBrowser - Control SelectedFile - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="XmlPort 89294914 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>GenBufferImport</source>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">XmlPort DMTCSVReader - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 101561864 - EnumValue 1534645988 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Custom Value</source>

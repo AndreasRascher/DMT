@@ -97,6 +97,27 @@ page 91010 DMTImportConfigList
                 end;
 
             }
+            action(GetTargetTableIDFilter)
+            {
+                Caption = 'Target Table ID Filter', Comment = 'de-DE=Zieltabellen-ID Filter';
+                ToolTip = 'Creates a filter expression for target table IDs based on selected lines', Comment = 'de-DE=Erstellt einen Filterausdruck für Zieltabellen-IDs basierend auf ausgewählten Zeilen';
+                Image = FilterLines;
+                ApplicationArea = All;
+                trigger OnAction()
+                var
+                    TempImportConfigHeader: Record DMTImportConfigHeader temporary;
+                    noTargetTableIDsMsg: Label 'The selected lines do not contain any target table IDs.', Comment = 'de-DE=Die ausgewählten Zeilen enthalten keine Zieltabellen-IDs.';
+                    filterExpr: Text;
+                begin
+                    if not GetSelection(TempImportConfigHeader) then
+                        exit;
+                    filterExpr := CreateTargetTableIDFilter(TempImportConfigHeader);
+                    if filterExpr = '' then
+                        Message(noTargetTableIDsMsg)
+                    else
+                        Message(filterExpr);
+                end;
+            }
         }
         area(Promoted)
         {
@@ -110,6 +131,7 @@ page 91010 DMTImportConfigList
                 Caption = 'Migration', Comment = 'de-DE=Migration';
                 actionref(ImportSelectedToBufferRef; ImportSelectedToBuffer) { }
                 actionref(updateImportToTargetPercentageInSelectedLinesRef; updateImportToTargetPercentageInSelectedLines) { }
+                actionref(GetTargetTableIDFilterRef; GetTargetTableIDFilter) { }
             }
         }
     }
@@ -134,5 +156,22 @@ page 91010 DMTImportConfigList
         HasLines := ImportConfigHeader_SELECTED.FindFirst();
     end;
 
+    local procedure CreateTargetTableIDFilter(var TempImportConfigHeader: Record DMTImportConfigHeader temporary) FilterExpr: Text
+    var
+        lastTableID: Integer;
+    begin
+        // Sorted by table ID, so duplicates are adjacent
+        TempImportConfigHeader.Reset();
+        TempImportConfigHeader.SetCurrentKey("Target Table ID");
+        TempImportConfigHeader.SetFilter("Target Table ID", '<>0');
+        if TempImportConfigHeader.FindSet() then
+            repeat
+                if TempImportConfigHeader."Target Table ID" <> lastTableID then begin
+                    FilterExpr += StrSubstNo('%1|', TempImportConfigHeader."Target Table ID");
+                    lastTableID := TempImportConfigHeader."Target Table ID";
+                end;
+            until TempImportConfigHeader.Next() = 0;
+        FilterExpr := FilterExpr.TrimEnd('|');
+    end;
 
 }

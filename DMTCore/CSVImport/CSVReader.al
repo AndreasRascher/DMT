@@ -1,6 +1,6 @@
 xmlport 91001 DMTCSVReader
 {
-    Caption = 'GenBufferImport';
+    Caption = 'GenBufferImport', Locked = true;
     Direction = Import;
     Format = VariableText;
     FormatEvaluate = Xml;
