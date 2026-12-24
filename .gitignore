@@ -9,3 +9,4 @@ DMTNAVUpgradeHelper/*.app
 
 Workspace/.alpackages/*
 Workspace/*.app
+Workspace/DMT.code-workspace
