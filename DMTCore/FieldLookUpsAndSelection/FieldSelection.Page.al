@@ -366,21 +366,37 @@ page 91029 DMTFieldSelection
     procedure addFieldWithFiltersToPage(importConfigHeader: Record DMTImportConfigHeader; fieldFilters: Dictionary of [Integer, Text])
     var
         importConfigLine: Record DMTImportConfigLine;
+        importConfigMgt: Codeunit DMTImportConfigMgt;
+        sourceFieldNamesLoaded: Boolean;
+        sourceFieldNames: Dictionary of [Integer, Text];
         fieldNo: Integer;
+        sourceFieldCaption: Text;
     begin
         importConfigLine.SetRange("Imp.Conf.Header ID", importConfigHeader."ID");
         foreach fieldNo in fieldFilters.Keys do begin
             case Usage of
                 usage::EditSourceTableFilters:
                     begin
+                        Clear(sourceFieldCaption);
                         importConfigLine.SetRange("Source Field No.", fieldNo);
-                        if importConfigLine.FindFirst() then begin
+                        if importConfigLine.FindFirst() then
+                            sourceFieldCaption := importConfigLine."Source Field Caption"
+                        else begin
+                            // source field is not mapped to a target field
+                            if not sourceFieldNamesLoaded then begin
+                                sourceFieldNames := importConfigMgt.CreateSourceFieldNamesDict(importConfigHeader);
+                                sourceFieldNamesLoaded := true;
+                            end;
+                            if sourceFieldNames.ContainsKey(fieldNo) then
+                                sourceFieldCaption := sourceFieldNames.Get(fieldNo);
+                        end;
+                        if sourceFieldCaption <> '' then begin
                             if not Rec.Get(fieldNo) then begin
                                 Rec."Field No." := fieldNo;
                                 Rec.Insert();
                             end;
                             Rec.LookUpType := Rec.LookUpType::SourceFields;
-                            Rec."Source Field Caption" := importConfigLine."Source Field Caption";
+                            Rec."Source Field Caption" := CopyStr(sourceFieldCaption, 1, MaxStrLen(Rec."Source Field Caption"));
                             Rec.FilterExpression := CopyStr(fieldFilters.Get(fieldNo), 1, MaxStrLen(Rec.FilterExpression));
                             Rec.Modify();
                         end;

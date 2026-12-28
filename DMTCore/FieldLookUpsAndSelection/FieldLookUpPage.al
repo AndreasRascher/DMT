@@ -109,6 +109,8 @@ page 91028 DMTFieldLookUp
         currType := currTypeInt;
 
         importConfigHeader.Get(importConfigHeaderID);
+        if currType = currType::Source then
+            addAllSourceFields(tempFieldSelectionBuffer, importConfigHeader);
         importConfigLine.SetRange("Imp.Conf.Header ID", importConfigHeader."ID");
         if importConfigLine.findset(false) then
             repeat
@@ -116,12 +118,14 @@ page 91028 DMTFieldLookUp
                     currType::Source:
                         begin
                             FieldNameVisible := false;
-                            if (importConfigLine."Source Field No." <> 0) then begin // not every target field is mapped
-                                tempFieldSelectionBuffer.LookUpType := tempFieldSelectionBuffer.LookUpType::SourceFields;
-                                tempFieldSelectionBuffer."Field No." := importConfigLine."Source Field No.";
-                                tempFieldSelectionBuffer."Field Caption" := importConfigLine."Source Field Caption";
-                                tempFieldSelectionBuffer.Insert();
-                            end;
+                            // add mapped fields missing in the source field list (e.g. empty buffer table)
+                            if (importConfigLine."Source Field No." <> 0) then // not every target field is mapped
+                                if not tempFieldSelectionBuffer.Get(importConfigLine."Source Field No.") then begin
+                                    tempFieldSelectionBuffer.LookUpType := tempFieldSelectionBuffer.LookUpType::SourceFields;
+                                    tempFieldSelectionBuffer."Field No." := importConfigLine."Source Field No.";
+                                    tempFieldSelectionBuffer."Field Caption" := importConfigLine."Source Field Caption";
+                                    tempFieldSelectionBuffer.Insert();
+                                end;
                         end;
                     currType::Target:
                         begin
@@ -139,6 +143,22 @@ page 91028 DMTFieldLookUp
             until importConfigLine.next() = 0;
         Rec.FilterGroup(0);
         Rec.copy(tempFieldSelectionBuffer, true);
+    end;
+
+    /// <summary>add all source fields, including fields that are not mapped to a target field</summary>
+    local procedure addAllSourceFields(var tempFieldSelectionBuffer: Record DMTFieldLookUpBuffer temporary; importConfigHeader: Record DMTImportConfigHeader)
+    var
+        importConfigMgt: Codeunit DMTImportConfigMgt;
+        sourceFieldNames: Dictionary of [Integer, Text];
+        sourceFieldNo: Integer;
+    begin
+        sourceFieldNames := importConfigMgt.CreateSourceFieldNamesDict(importConfigHeader);
+        foreach sourceFieldNo in sourceFieldNames.Keys do begin
+            tempFieldSelectionBuffer.LookUpType := tempFieldSelectionBuffer.LookUpType::SourceFields;
+            tempFieldSelectionBuffer."Field No." := sourceFieldNo;
+            tempFieldSelectionBuffer."Field Caption" := CopyStr(sourceFieldNames.Get(sourceFieldNo), 1, MaxStrLen(tempFieldSelectionBuffer."Field Caption"));
+            tempFieldSelectionBuffer.Insert();
+        end;
     end;
 
     local procedure readFilterValue(var filterValue: Integer; var fieldLookUpBuffer: Record DMTFieldLookUpBuffer temporary; filterfieldNo: Integer; searchInfiltergroup: Integer) hasFilter: Boolean
